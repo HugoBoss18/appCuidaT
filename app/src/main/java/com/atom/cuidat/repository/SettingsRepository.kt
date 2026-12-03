@@ -4,11 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
-import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,25 +13,17 @@ import javax.inject.Singleton
 class SettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
-    val onboardingVisto: Flow<Boolean> = dataStore.data
-        .catch { exception ->
-            if (exception is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw exception
-            }
-        }
-        .map { preferences ->
-            preferences[ONBOARDING_VISTO_KEY] ?: false
-        }
+    private val onboardingVistoKey = booleanPreferencesKey("onboarding_visto")
 
-    suspend fun marcarOnboardingVisto() {
-        dataStore.edit { preferences ->
-            preferences[ONBOARDING_VISTO_KEY] = true
-        }
+    // Lee si el usuario ya vio el onboarding
+    val onboardingVisto: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[onboardingVistoKey] ?: false
     }
 
-    private companion object {
-        val ONBOARDING_VISTO_KEY = booleanPreferencesKey("onboarding_visto")
+    // Guarda que ya se vio el onboarding
+    suspend fun marcarOnboardingVisto() {
+        dataStore.edit { preferences ->
+            preferences[onboardingVistoKey] = true
+        }
     }
 }

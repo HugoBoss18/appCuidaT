@@ -22,23 +22,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.atom.cuidat.R
 import com.atom.cuidat.data.PageData
 import com.atom.cuidat.ui.theme.CuidaTTheme
 import com.atom.cuidat.viewModel.OnboardingViewModel
 
 private val onboardingPages = listOf(
     PageData(
-        image = null,
+        image = R.raw.medicalcare,
         title = "Bienvenido a cuida+",
         description = "Registra tu presión, glucosa y oxigenación en un solo lugar."
     ),
     PageData(
-        image = null,
+        image = R.raw.insurance,
         title = "Registro diario",
         description = "Guarda tus mediciones cada día y consúltalas cuando quieras."
     ),
     PageData(
-        image = null,
+        image = R.raw.healthheart,
         title = "Tu salud, a la vista",
         description = "Mira tus promedios de un vistazo."
     )

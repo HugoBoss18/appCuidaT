@@ -41,18 +41,13 @@ fun OnBoardingPager(
         state = pagerState,
         modifier = modifier.fillMaxWidth()
     ) { pageIndex ->
-        val page = pages[pageIndex]
-        OnBoardingPageContent(
-            page = page,
-            pageIndex = pageIndex
-        )
+        OnBoardingPageContent(page = pages[pageIndex])
     }
 }
 
 @Composable
 private fun OnBoardingPageContent(
-    page: PageData,
-    pageIndex: Int
+    page: PageData
 ) {
     Column(
         modifier = Modifier
@@ -62,63 +57,14 @@ private fun OnBoardingPageContent(
         verticalArrangement = Arrangement.Center
     ) {
         Box(
-            modifier = Modifier
-                .size(240.dp)
-                .background(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(32.dp)
-                ),
+            modifier = Modifier.size(240.dp),
             contentAlignment = Alignment.Center
         ) {
-            when (pageIndex) {
-                0 -> {
-                    // TODO: INSERTAR AQUÍ la animación Lottie / ilustración de la pantalla 1 (R.raw.xxx)
-                    if (page.image != null) {
-                        LoaderData(
-                            rawRes = page.image,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.HealthAndSafety,
-                            contentDescription = page.title,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(96.dp)
-                        )
-                    }
-                }
-                1 -> {
-                    // TODO: INSERTAR AQUÍ la animación Lottie / ilustración de la pantalla 2 (R.raw.xxx)
-                    if (page.image != null) {
-                        LoaderData(
-                            rawRes = page.image,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.EditCalendar,
-                            contentDescription = page.title,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(96.dp)
-                        )
-                    }
-                }
-                else -> {
-                    // TODO: INSERTAR AQUÍ la animación Lottie / ilustración de la pantalla 3 (R.raw.xxx)
-                    if (page.image != null) {
-                        LoaderData(
-                            rawRes = page.image,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.MonitorHeart,
-                            contentDescription = page.title,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(96.dp)
-                        )
-                    }
-                }
+            page.image?.let { animRes ->
+                LoaderData(
+                    rawRes = animRes,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
 

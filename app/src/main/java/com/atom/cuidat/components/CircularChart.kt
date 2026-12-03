@@ -9,11 +9,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Favorite
@@ -30,13 +31,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,6 +47,7 @@ import com.atom.cuidat.ui.theme.ChartTrackDark
 import com.atom.cuidat.ui.theme.ChartTrackLight
 import com.atom.cuidat.ui.theme.CuidaTTheme
 
+// Gráfica circular reutilizable para mostrar un promedio de salud
 @Composable
 fun CircularChart(
     valor: String,
@@ -53,82 +56,99 @@ fun CircularChart(
     etiqueta: String,
     icono: ImageVector,
     modifier: Modifier = Modifier,
-    chartSize: Dp = 96.dp,
-    strokeWidth: Dp = 9.dp
+    strokeWidth: Dp = 12.dp
 ) {
-    val isInspection = LocalInspectionMode.current
-    var animacionIniciada by remember { mutableStateOf(isInspection) }
+    val esPreview = LocalInspectionMode.current
+    var iniciado by remember { mutableStateOf(esPreview) }
 
     LaunchedEffect(progreso) {
-        animacionIniciada = true
+        iniciado = true
     }
 
+    // Anima el progreso al aparecer en pantalla
     val progresoAnimado by animateFloatAsState(
-        targetValue = if (animacionIniciada) progreso.coerceIn(0f, 1f) else 0f,
-        animationSpec = tween(durationMillis = 850, easing = FastOutSlowInEasing),
-        label = "circular_chart_progress"
+        targetValue = if (iniciado) progreso.coerceIn(0f, 1f) else 0f,
+        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
+        label = "progreso_grafica"
     )
 
-    val activeColor = MaterialTheme.colorScheme.primary
-    val trackColor = if (MaterialTheme.colorScheme.background.red < 0.5f) {
+    val colorActivo = MaterialTheme.colorScheme.primary
+    val colorFondo = if (MaterialTheme.colorScheme.background.red < 0.5f) {
         ChartTrackDark
     } else {
         ChartTrackLight
     }
 
     Column(
-        modifier = modifier.padding(horizontal = 4.dp),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            modifier = Modifier.size(chartSize),
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f),
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val strokePx = strokeWidth.toPx()
-                val strokeStyle = Stroke(width = strokePx, cap = StrokeCap.Round)
+                val grosorPx = strokeWidth.toPx()
+                val mitadGrosor = grosorPx / 2f
+                val estilo = Stroke(width = grosorPx, cap = StrokeCap.Round)
+                val diametroInterno = Size(size.width - grosorPx, size.height - grosorPx)
+                val inicio = Offset(mitadGrosor, mitadGrosor)
 
-                // Pista circular de fondo
+                // Anillo gris de fondo
                 drawArc(
-                    color = trackColor,
+                    color = colorFondo,
                     startAngle = 0f,
                     sweepAngle = 360f,
                     useCenter = false,
-                    style = strokeStyle
+                    topLeft = inicio,
+                    size = diametroInterno,
+                    style = estilo
                 )
 
-                // Arco de progreso rojo animado
+                // Anillo rojo del progreso
                 if (progresoAnimado > 0f) {
                     drawArc(
-                        color = activeColor,
+                        color = colorActivo,
                         startAngle = -90f,
                         sweepAngle = 360f * progresoAnimado,
                         useCenter = false,
-                        style = strokeStyle
+                        topLeft = inicio,
+                        size = diametroInterno,
+                        style = estilo
                     )
                 }
             }
 
+            // Contenido dentro del círculo: icono arriba, valor al centro y unidad abajo
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 10.dp)
+                verticalArrangement = Arrangement.Center
             ) {
+                Icon(
+                    imageVector = icono,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(36.dp)
+                )
+
                 Text(
                     text = valor,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = if (valor.length > 4) 17.sp else 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFeatureSettings = "tnum"
-                    ),
+                    fontSize = if (valor.length > 5) 20.sp else 22.sp,
+                    lineHeight = 23.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.5).sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
                     textAlign = TextAlign.Center
                 )
+
                 Text(
                     text = unidad,
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                    fontSize = 12.sp,
+                    lineHeight = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     textAlign = TextAlign.Center
@@ -138,57 +158,53 @@ fun CircularChart(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                imageVector = icono,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = etiqueta,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        // Nombre de la estadística debajo del círculo
+        Text(
+            text = etiqueta,
+            fontSize = 16.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 2
+        )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 360)
 @Composable
-private fun CircularChartWithDataPreview() {
+private fun CircularChartConDatosPreview() {
     CuidaTTheme {
         Surface {
             Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 CircularChart(
                     valor = "105",
                     progreso = 105f / 200f,
                     unidad = "mg/dL",
                     etiqueta = "Glucosa",
-                    icono = Icons.Rounded.WaterDrop
+                    icono = Icons.Rounded.WaterDrop,
+                    modifier = Modifier.weight(1f)
                 )
                 CircularChart(
                     valor = "118/78",
                     progreso = 118f / 200f,
                     unidad = "mmHg",
-                    etiqueta = "Presión",
-                    icono = Icons.Rounded.Favorite
+                    etiqueta = "Presión arterial",
+                    icono = Icons.Rounded.Favorite,
+                    modifier = Modifier.weight(1f)
                 )
                 CircularChart(
                     valor = "97%",
                     progreso = 97f / 100f,
                     unidad = "%",
                     etiqueta = "Oxígeno",
-                    icono = Icons.Rounded.Air
+                    icono = Icons.Rounded.Air,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -197,7 +213,7 @@ private fun CircularChartWithDataPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun CircularChartEmptyPreview() {
+private fun CircularChartVaciaPreview() {
     CuidaTTheme {
         Surface(modifier = Modifier.padding(16.dp)) {
             CircularChart(
@@ -205,7 +221,8 @@ private fun CircularChartEmptyPreview() {
                 progreso = 0f,
                 unidad = "mg/dL",
                 etiqueta = "Glucosa",
-                icono = Icons.Rounded.WaterDrop
+                icono = Icons.Rounded.WaterDrop,
+                modifier = Modifier.size(110.dp)
             )
         }
     }

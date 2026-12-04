@@ -66,12 +66,3 @@ fun PageIndicator(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun PageIndicatorPreview() {
-    CuidaTTheme {
-        Surface(modifier = Modifier.padding(16.dp)) {
-            PageIndicator(totalPages = 3, currentPage = 1)
-        }
-    }
-}

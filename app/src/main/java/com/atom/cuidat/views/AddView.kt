@@ -227,19 +227,3 @@ fun AddContent(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun AddViewPreview() {
-    CuidaTTheme {
-        AddContent(
-            state = com.atom.cuidat.state.RecordFormState(),
-            onBack = {},
-            onDateChange = {},
-            onSystolicChange = {},
-            onDiastolicChange = {},
-            onGlucoseChange = {},
-            onOxygenChange = {},
-            onSave = {}
-        )
-    }
-}

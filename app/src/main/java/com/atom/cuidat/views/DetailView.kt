@@ -299,21 +299,3 @@ private fun DetailMetricCard(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun DetailViewPreview() {
-    CuidaTTheme {
-        DetailContent(
-            record = HealthRecord(
-                id = 1L,
-                timestamp = System.currentTimeMillis(),
-                systolic = 118,
-                diastolic = 78,
-                glucose = 105,
-                oxygen = 97
-            ),
-            onBack = {},
-            onDelete = {}
-        )
-    }
-}

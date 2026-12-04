@@ -21,13 +21,3 @@ fun ButtonFinish(
         modifier = modifier.fillMaxWidth()
     )
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun ButtonFinishPreview() {
-    CuidaTTheme {
-        Surface(modifier = Modifier.padding(16.dp)) {
-            ButtonFinish(onClick = {})
-        }
-    }
-}

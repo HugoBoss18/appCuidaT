@@ -88,24 +88,3 @@ private fun OnBoardingPageContent(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun OnBoardingPagerPreview() {
-    val samplePages = listOf(
-        PageData(
-            image = null,
-            title = "Bienvenido a cuida+",
-            description = "Registra tu presión, glucosa y oxigenación en un solo lugar."
-        )
-    )
-    val pagerState = rememberPagerState(pageCount = { samplePages.size })
-
-    CuidaTTheme {
-        Surface(modifier = Modifier.height(460.dp)) {
-            OnBoardingPager(
-                pages = samplePages,
-                pagerState = pagerState
-            )
-        }
-    }
-}

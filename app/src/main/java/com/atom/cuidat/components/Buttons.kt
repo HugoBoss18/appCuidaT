@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.atom.cuidat.ui.theme.CuidaTTheme
 import com.atom.cuidat.ui.theme.RedDark
@@ -198,28 +197,3 @@ fun MedicalCrossFab(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun ButtonsPreview() {
-    CuidaTTheme {
-        Surface {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                PrimaryRedButton(
-                    text = "Ver registros",
-                    onClick = {},
-                    modifier = Modifier.fillMaxWidth()
-                )
-                SecondaryRedOutlinedButton(
-                    text = "Cancelar",
-                    onClick = {},
-                    modifier = Modifier.fillMaxWidth()
-                )
-                MedicalCrossFab(onClick = {})
-            }
-        }
-    }
-}

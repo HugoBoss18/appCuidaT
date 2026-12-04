@@ -1,6 +1,9 @@
 package com.atom.cuidat.views
 
+
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,12 +37,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -144,6 +152,7 @@ fun RecordsContent(
                 ) { record ->
                     val dismissState = rememberSwipeToDismissBoxState(
                         confirmValueChange = { dismissValue ->
+                            // Solo se borra cuando se desliza hacia la izquierda
                             if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
                                 onDeleteRecord(record)
                                 scope.launch {
@@ -156,25 +165,60 @@ fun RecordsContent(
                                         onUndoDelete()
                                     }
                                 }
-                                true
-                            } else {
-                                false
                             }
+                            // IMPORTANTE: siempre true (EndToStart y Settled).
+                            // Si Settled devuelve false, el estado se queda en EndToStart
+                            // y el swipe ya no vuelve a borrar nada.
+                            true
                         }
                     )
 
+                    // Si el registro regresa con "Deshacer", el estado guardado lo trae
+                    // como "eliminado". Se oculta mientras se reinicia para que no se
+                    // vea la barra roja.
+                    var listo by remember {
+                        mutableStateOf(dismissState.currentValue == SwipeToDismissBoxValue.Settled)
+                    }
+
+                    LaunchedEffect(record.id) {
+                        if (!listo) {
+                            dismissState.snapTo(SwipeToDismissBoxValue.Settled)
+                            listo = true
+                        }
+                    }
+
                     SwipeToDismissBox(
                         state = dismissState,
+                        // Animacion al aparecer, desaparecer y moverse los registros
+                        modifier = Modifier
+                            .animateItem(
+                                fadeInSpec = tween(durationMillis = 350),
+                                placementSpec = tween(durationMillis = 350),
+                                fadeOutSpec = tween(durationMillis = 350)
+                            )
+                            .alpha(if (listo) 1f else 0f),
                         enableDismissFromStartToEnd = false,
                         enableDismissFromEndToStart = true,
                         backgroundContent = {
+                            // true cuando ya se paso el umbral para borrar
+                            val pasoElUmbral =
+                                dismissState.targetValue == SwipeToDismissBoxValue.EndToStart
+
                             val backgroundColor by animateColorAsState(
-                                targetValue = if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
+                                targetValue = if (pasoElUmbral) {
                                     MaterialTheme.colorScheme.error
                                 } else {
-                                    MaterialTheme.colorScheme.errorContainer
+                                    MaterialTheme.colorScheme.error
                                 },
+                                animationSpec = tween(durationMillis = 300),
                                 label = "color_fondo_eliminar"
+                            )
+
+                            // El icono de basura crece al pasar el umbral
+                            val escalaIcono by animateFloatAsState(
+                                targetValue = if (pasoElUmbral) 1.3f else 0.9f,
+                                animationSpec = tween(durationMillis = 300),
+                                label = "escala_icono"
                             )
 
                             Box(
@@ -190,7 +234,8 @@ fun RecordsContent(
                                 Icon(
                                     imageVector = Icons.Rounded.Delete,
                                     contentDescription = "Eliminar",
-                                    tint = Color.White
+                                    tint = Color.White,
+                                    modifier = Modifier.scale(escalaIcono)
                                 )
                             }
                         }
@@ -206,16 +251,3 @@ fun RecordsContent(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun RecordsViewEmptyPreview() {
-    CuidaTTheme {
-        RecordsContent(
-            records = emptyList(),
-            onBack = {},
-            onNavigateToDetail = {},
-            onDeleteRecord = {},
-            onUndoDelete = {}
-        )
-    }
-}

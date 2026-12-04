@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 
 // Campo de texto reutilizable para capturar mediciones numéricas de salud
 @Composable
@@ -30,7 +32,7 @@ fun MeasurementField(
                 onValueChange(input)
             }
         },
-        label = { Text(text = label) },
+        label = { Text(text = label, maxLines = 1) },
         leadingIcon = {
             Icon(
                 imageVector = icon,
@@ -38,12 +40,10 @@ fun MeasurementField(
                 tint = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
         },
-        trailingIcon = {
-            Text(
-                text = unit,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        trailingIcon = if (value.isNotEmpty()) {
+            { Text(text = unit, modifier = Modifier.padding(end = 12.dp)) }
+        } else {
+            null
         },
         isError = error != null,
         supportingText = {

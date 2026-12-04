@@ -124,27 +124,3 @@ fun MainOnBoardingContent(
         }
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun MainOnBoardingFirstPagePreview() {
-    CuidaTTheme {
-        MainOnBoardingContent(
-            pages = onboardingPages,
-            onFinishClick = {},
-            initialPage = 0
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun MainOnBoardingLastPagePreview() {
-    CuidaTTheme {
-        MainOnBoardingContent(
-            pages = onboardingPages,
-            onFinishClick = {},
-            initialPage = onboardingPages.size - 1
-        )
-    }
-}

@@ -107,7 +107,16 @@ fun HomeContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+
+
+            Text(
+                text = "Hola",
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp)
+
+            )
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Fila con las tres gráficas circulares
             Row(
@@ -164,38 +173,3 @@ fun HomeContent(
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, name = "Dashboard con datos")
-@Composable
-private fun HomeWithDataPreview() {
-    CuidaTTheme {
-        HomeContent(
-            state = DashboardState(
-                glucosaPromedio = 105,
-                sistolicaPromedio = 118,
-                diastolicaPromedio = 78,
-                spo2Promedio = 97,
-                hayDatos = true
-            ),
-            onNavigateToRecords = {},
-            onNavigateToAdd = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 360, name = "Dashboard sin datos")
-@Composable
-private fun HomeEmptyPreview() {
-    CuidaTTheme {
-        HomeContent(
-            state = DashboardState(
-                glucosaPromedio = null,
-                sistolicaPromedio = null,
-                diastolicaPromedio = null,
-                spo2Promedio = null,
-                hayDatos = false
-            ),
-            onNavigateToRecords = {},
-            onNavigateToAdd = {}
-        )
-    }
-}

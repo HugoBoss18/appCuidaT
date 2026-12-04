@@ -5,7 +5,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
+import com.atom.cuidat.repository.HealthRecordRepository
 import com.atom.cuidat.repository.SettingsRepository
+import com.atom.cuidat.room.HealthDatabase
+import com.atom.cuidat.room.HealthRecordDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,6 +22,7 @@ import javax.inject.Singleton
 object AppModule {
 
     private const val SETTINGS_PREFERENCES_NAME = "cuidat_settings"
+    private const val DATABASE_NAME = "cuidat_db"
 
     @Provides
     @Singleton
@@ -32,4 +37,26 @@ object AppModule {
     fun provideSettingsRepository(
         dataStore: DataStore<Preferences>
     ): SettingsRepository = SettingsRepository(dataStore)
+
+    @Provides
+    @Singleton
+    fun provideHealthDatabase(
+        @ApplicationContext context: Context
+    ): HealthDatabase = Room.databaseBuilder(
+        context,
+        HealthDatabase::class.java,
+        DATABASE_NAME
+    ).build()
+
+    @Provides
+    @Singleton
+    fun provideHealthRecordDao(
+        db: HealthDatabase
+    ): HealthRecordDao = db.healthRecordDao()
+
+    @Provides
+    @Singleton
+    fun provideHealthRecordRepository(
+        dao: HealthRecordDao
+    ): HealthRecordRepository = HealthRecordRepository(dao)
 }

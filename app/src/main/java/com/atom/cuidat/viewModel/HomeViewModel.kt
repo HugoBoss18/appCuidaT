@@ -1,27 +1,37 @@
 package com.atom.cuidat.viewModel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.atom.cuidat.repository.HealthRecordRepository
+import com.atom.cuidat.state.DashboardState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
-
-data class DashboardState(
-    val glucosaPromedio: Int? = 105,
-    val sistolicaPromedio: Int? = 118,
-    val diastolicaPromedio: Int? = 78,
-    val spo2Promedio: Int? = 97
-) {
-    val tieneRegistros: Boolean
-        get() = glucosaPromedio != null ||
-            (sistolicaPromedio != null && diastolicaPromedio != null) ||
-            spo2Promedio != null
-}
+import kotlin.math.roundToInt
 
 @HiltViewModel
-class HomeViewModel @Inject constructor() : ViewModel() {
-    // Estado de ejemplo para la etapa 1; en la etapa 2 se alimentará desde Room.
-    private val _uiState = MutableStateFlow(DashboardState())
-    val uiState: StateFlow<DashboardState> = _uiState.asStateFlow()
+class HomeViewModel @Inject constructor(
+    repository: HealthRecordRepository
+) : ViewModel() {
+
+    // Obtiene el estado del dashboard directamente desde la base de datos Room
+    val uiState: StateFlow<DashboardState> = repository.getAverages()
+        .map { avg ->
+            val tieneDatos = avg.avgGlucose != null || avg.avgSystolic != null || avg.avgDiastolic != null || avg.avgOxygen != null
+            DashboardState(
+                glucosaPromedio = avg.avgGlucose?.roundToInt(),
+                sistolicaPromedio = avg.avgSystolic?.roundToInt(),
+                diastolicaPromedio = avg.avgDiastolic?.roundToInt(),
+                spo2Promedio = avg.avgOxygen?.roundToInt(),
+                hayDatos = tieneDatos
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = DashboardState()
+        )
 }

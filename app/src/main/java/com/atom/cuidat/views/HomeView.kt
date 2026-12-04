@@ -24,19 +24,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.atom.cuidat.R
 import com.atom.cuidat.components.CircularChart
 import com.atom.cuidat.components.MedicalCrossFab
 import com.atom.cuidat.components.PrimaryRedButton
+import com.atom.cuidat.state.DashboardState
 import com.atom.cuidat.ui.theme.CuidaTTheme
-import com.atom.cuidat.viewModel.DashboardState
 import com.atom.cuidat.viewModel.HomeViewModel
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import com.atom.cuidat.R
 
 // Escalas de referencia solo para dibujar el avance visual del anillo
 private const val ESCALA_GLUCOSA = 200f
@@ -103,8 +103,7 @@ fun HomeContent(
                     painter = painterResource(id = R.drawable.logo_cuida),
                     contentDescription = "Logotipo de cuida+",
                     contentScale = ContentScale.FillWidth,
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f) // Usa 1f si quieres que ocupe todo el ancho disponible
+                    modifier = Modifier.fillMaxWidth(0.9f)
                 )
             }
 
@@ -134,7 +133,6 @@ fun HomeContent(
                     modifier = Modifier.weight(1f)
                 )
 
-                // TODO: reemplazar por un icono de gota con O2 si se agrega un recurso propio
                 CircularChart(
                     valor = spo2Texto,
                     progreso = spo2Progreso,
@@ -145,7 +143,7 @@ fun HomeContent(
                 )
             }
 
-            if (!state.tieneRegistros) {
+            if (!state.hayDatos) {
                 Spacer(modifier = Modifier.height(18.dp))
                 Text(
                     text = "Aún no hay registros, ¡agrega el primero!",
@@ -175,7 +173,8 @@ private fun HomeWithDataPreview() {
                 glucosaPromedio = 105,
                 sistolicaPromedio = 118,
                 diastolicaPromedio = 78,
-                spo2Promedio = 97
+                spo2Promedio = 97,
+                hayDatos = true
             ),
             onNavigateToRecords = {},
             onNavigateToAdd = {}
@@ -192,7 +191,8 @@ private fun HomeEmptyPreview() {
                 glucosaPromedio = null,
                 sistolicaPromedio = null,
                 diastolicaPromedio = null,
-                spo2Promedio = null
+                spo2Promedio = null,
+                hayDatos = false
             ),
             onNavigateToRecords = {},
             onNavigateToAdd = {}
